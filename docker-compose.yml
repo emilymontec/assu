@@ -52,6 +52,7 @@ services:
       target: migrate
     environment:
       DATABASE_URL: *database-url
+      DIRECT_URL: *database-url
     depends_on:
       postgres:
         condition: service_healthy
@@ -78,6 +79,7 @@ services:
       PORT: '3000'
       APP_NAME: assu
       DATABASE_URL: *database-url
+      DIRECT_URL: *database-url
       REDIS_HOST: redis
       REDIS_PORT: '6379'
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}

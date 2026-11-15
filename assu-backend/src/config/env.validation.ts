@@ -219,6 +219,10 @@ export function validateEnv(config: Record<string, unknown>) {
         : undefined,
     SCRAPER_ISOLATION_MODE: config.SCRAPER_ISOLATION_MODE || undefined,
     ENCRYPTION_PROVIDER: config.ENCRYPTION_PROVIDER || undefined,
+    // Docker Compose envía las variables opcionales como cadena vacía; para
+    // una clave solo válida en rotación, "" debe equivaler a "no definida".
+    CREDENTIALS_ENCRYPTION_KEY_PREVIOUS: config.CREDENTIALS_ENCRYPTION_KEY_PREVIOUS || undefined,
+    AWS_KMS_KEY_ID: config.AWS_KMS_KEY_ID || undefined,
     EMAIL_PROVIDER: config.EMAIL_PROVIDER || undefined,
     AUTH_EMAIL_CODE_EXPIRY_MINUTES:
       config.AUTH_EMAIL_CODE_EXPIRY_MINUTES !== undefined && config.AUTH_EMAIL_CODE_EXPIRY_MINUTES !== ''

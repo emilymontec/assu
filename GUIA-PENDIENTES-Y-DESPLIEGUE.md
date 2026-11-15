@@ -154,10 +154,30 @@ pnpm run build
 pnpm run start
 ```
 
-### Con Docker (incluye Postgres + Redis + Prometheus + Grafana)
+### Con Docker (stack completo: Postgres + Redis + backend + 3 frontends)
+Desde la **raíz del repositorio**:
+
 ```bash
-cd assu-backend/docker
+# 1. Crear el .env y completar las 3 variables obligatorias
+Copy-Item .env.example .env
+
+# 2. Construir las imágenes y levantar todo
+docker compose build
 docker compose up -d
+
+# 3. (Opcional) Prometheus + Grafana
+docker compose --profile observability up -d
+```
+
+Servicios publicados: backend `:3000` (`/health`, `/docs`), panel admin
+`:3100`, landing `:3200`, portal `:3300`. La migración de Prisma corre sola
+en el servicio `migrate` antes de arrancar el backend.
+
+Verificación rápida:
+
+```powershell
+docker compose ps
+Invoke-RestMethod http://localhost:3000/health
 ```
 
 ---

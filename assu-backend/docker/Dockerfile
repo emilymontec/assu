@@ -35,6 +35,13 @@ RUN pnpm install --frozen-lockfile
 # Recién ahora el código fuente.
 COPY . .
 
+# Prisma necesita OpenSSL en la imagen para detectar la versión correcta y
+# generar el motor adecuado (node:20-slim no lo trae). Sin esto Prisma asume
+# openssl-1.1.x y el motor no carga en el runtime (openssl 3.0).
+RUN apt-get update -y \
+    && apt-get install -y --no-install-recommends openssl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 # Prisma Client se genera a partir del schema (el `build` ya lo garantiza
 # vía su hook `prebuild`, pero se deja explícito para que quede claro qué
 # artefacto necesita la etapa de runtime).
@@ -50,11 +57,16 @@ CMD ["pnpm", "--filter", "assu-backend", "exec", "prisma", "migrate", "deploy"]
 # ── Etapa 3: runtime ─────────────────────────────────────
 # Se usa la imagen oficial de Playwright para no pelear con las librerías
 # de sistema que Chromium necesita (mismo criterio que docker/scraper).
-FROM mcr.microsoft.com/playwright:v1.47.0-jammy AS runtime
+# La versión de esta etiqueta DEBE coincidir con la versión de `playwright`
+# resuelta en pnpm-lock.yaml (hoy 1.64.1); si se actualiza el paquete sin
+# actualizar la etiqueta, Chromium no aparece en la ruta que espera el
+# cliente y el scraping falla en runtime.
+FROM mcr.microsoft.com/playwright:v1.64.1-jammy AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
-RUN corepack enable && corepack prepare pnpm@9.12.0 --activate
+# Esta imagen ya no trae corepack (Node 26), así que pnpm se instala con npm.
+RUN npm install -g pnpm@9.12.0
 ENV npm_config_script_shell=/bin/sh
 
 # Instala solo las dependencias de producción del backend (node-linker=hoisted

@@ -44,11 +44,17 @@ export class ReceiptIngestionService implements OnModuleInit {
     // No se espera (`await`) a que el bot esté listo — `onMessage`
     // internamente espera (`whenReady()`) sin bloquear el arranque del
     // resto del módulo ni de Assu.
-    void this.telegramClientService.onMessage((message) => {
-      this.handleIncomingMessage(message).catch((err) => {
-        this.logger.error(`Fallo no controlado procesando mensaje de Telegram ${message.message_id}: ${err}`);
+    void this.telegramClientService
+      .onMessage((message) => {
+        this.handleIncomingMessage(message).catch((err) => {
+          this.logger.error(`Fallo no controlado procesando mensaje de Telegram ${message.message_id}: ${err}`);
+        });
+      })
+      .catch((err) => {
+        // Con TELEGRAM_BOT_TOKEN sin configurar (Telegram es opcional) o si
+        // el bot no logra arrancar, el resto de Assu debe seguir operando.
+        this.logger.warn(`No se pudo suscribir al bot de Telegram: ${err?.message ?? err}`);
       });
-    });
   }
 
   private async handleIncomingMessage(message: TelegramIncomingMessage): Promise<void> {
